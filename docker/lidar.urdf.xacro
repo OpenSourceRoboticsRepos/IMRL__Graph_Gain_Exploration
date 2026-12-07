@@ -1,0 +1,24 @@
+<!-- Copy of autonomous_exploration_development_environment/src/vehicle_simulator/urdf/lidar.urdf.xacro with the lidar
+     model and horizontal resolution as arguments.
+     model:=vlp16 is the development environment's sensor (16 beams, +-15 deg; upstream uses 350 samples/rev).
+     model:=hdl32 (default here) is a 32-beam HDL-32E (-30.67..+10.67 deg), the kind of sensor the authors' pipeline is
+     configured for (LeGO-LOAM utility.h: N_SCAN=32, 41.33 deg vertical FOV, 1800 samples). LidarAtlas builds its
+     chunk map and virtual scan from single keyframe scans (ground segmentation on a 1800-column range image); with
+     16 beams the ground is only hit on sparse rings from 2.8 m outwards, so most cells near the robot stay unobserved. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="example">
+  <xacro:arg name="samples" default="1800"/>
+  <xacro:arg name="model" default="hdl32"/>
+  <link name="lidar" />
+  <xacro:if value="${'$(arg model)' == 'vlp16'}">
+    <xacro:include filename="$(find velodyne_description)/urdf/VLP-16.urdf.xacro"/>
+    <xacro:VLP-16 parent="lidar" name="velodyne" topic="/velodyne_points" hz="5" samples="$(arg samples)" min_range="0.1" organize_cloud="true">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </xacro:VLP-16>
+  </xacro:if>
+  <xacro:if value="${'$(arg model)' == 'hdl32'}">
+    <xacro:include filename="$(find velodyne_description)/urdf/HDL-32E.urdf.xacro"/>
+    <xacro:HDL-32E parent="lidar" name="velodyne" topic="/velodyne_points" hz="5" samples="$(arg samples)" min_range="0.1" organize_cloud="true">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </xacro:HDL-32E>
+  </xacro:if>
+</robot>
